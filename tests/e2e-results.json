@@ -1,0 +1,80 @@
+{
+ "errors": [],
+ "checks": [
+  {
+   "name": "rtl",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "font loaded",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "typed date applied",
+   "ok": true,
+   "detail": "یکشنبه ۲۵ مرداد ۱۴۰۵"
+  },
+  {
+   "name": "appeal result 15 Shahrivar",
+   "ok": true,
+   "detail": "⚠ نیازمند کنترل حقوقی\nآخرین روز اقدام\n۱۵ شهریور ۱۴۰۵\nیکشنبه\n۱۱۷ روز گذشته\nمهلت: ۲۰ روز"
+  },
+  {
+   "name": "badge present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ics download",
+   "ok": true,
+   "detail": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//dadhesab-plus//FA\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:draft-1798788251680@dadhesab-plus\nDTSTAMP:20270101T072411Z\nDTSTART;VALUE=DATE:20260906\nDTEND;VALUE=DATE:20260907\nSUMMARY:آخرین روز پرونده نمونه — تجدیدنظر\nDESCRIPTION:آخرین روز اقدام: یکشنبه ۱۵ شهریور ۱۴۰۵ — "
+  },
+  {
+   "name": "abroad uses 60 days",
+   "ok": true,
+   "detail": "⚠ نیازمند کنترل حقوقی\nآخرین روز اقدام\n۲۵ مهر ۱۴۰۵\nشنبه\n۷۶ روز گذشته\nمهلت: ۶۰ روز"
+  },
+  {
+   "name": "saved item listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "saved persists after reload",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "home countdown shows saved",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "legal service warning",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1406 holidays listed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no horizontal overflow",
+   "ok": true,
+   "detail": "390"
+  },
+  {
+   "name": "offline reload works",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "manifest standalone",
+   "ok": true,
+   "detail": "standalone"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+import json, sys
+from playwright.sync_api import sync_playwright
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8791/'
+OUT = '/workspace/deadline-calc/screenshots'
+res = {'errors': [], 'checks': []}
+def check(name, cond, detail=''):
+    res['checks'].append({'name': name, 'ok': bool(cond), 'detail': str(detail)[:300]})
+    print(('PASS ' if cond else 'FAIL ') + name + (' :: ' + str(detail)[:300] if detail else ''))
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='fa-IR', timezone_id='Asia/Tehran')
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: res['errors'].append(str(e)))
+    pg.on('console', lambda m: res['errors'].append(m.text) if m.type == 'error' else None)
+    pg.goto(BASE, wait_until='networkidle')
+    check('rtl', pg.evaluate('getComputedStyle(document.body).direction') == 'rtl')
+    check('font loaded', pg.evaluate("document.fonts.check('16px Vazirmatn')"))
+    pg.screenshot(path=f'{OUT}/01-home.png')
+    # start wizard
+    pg.click('.tab.plus')
+    pg.wait_for_selector('.cal')
+    pg.screenshot(path=f'{OUT}/02-calendar-step1.png')
+    # type a date
+    pg.fill('#typed', '۱۴۰۵/۰۵/۲۵')
+    pg.click('[data-action="apply-typed"]')
+    txt = pg.inner_text('.card .kv .v')
+    check('typed date applied', '۲۵ مرداد' in txt, txt)
+    pg.click('[data-action="step-next"]')
+    pg.wait_for_selector('[data-rule]')
+    pg.screenshot(path=f'{OUT}/03-type-selection-step2.png')
+    pg.click('[data-rule="appeal"]')
+    pg.click('[data-action="step-next"]')
+    pg.wait_for_selector('[data-res]')
+    pg.screenshot(path=f'{OUT}/04-residence-step3.png')
+    pg.click('[data-action="step-next"]')
+    pg.wait_for_selector('.result-hero')
+    hero = pg.inner_text('.result-hero')
+    check('appeal result 15 Shahrivar', '۱۵ شهریور ۱۴۰۵' in hero, hero)
+    check('badge present', 'نیازمند کنترل حقوقی' in pg.inner_text('body'))
+    pg.screenshot(path=f'{OUT}/05-result.png')
+    # save
+    pg.fill('#save-title', 'پرونده نمونه — تجدیدنظر')
+    pg.click('[data-action="save-result"]')
+    with pg.expect_download() as dl:
+        pg.click('[data-action="ics"]')
+    d = dl.value
+    path = d.path()
+    content = open(path, encoding='utf-8').read()
+    check('ics download', 'BEGIN:VEVENT' in content and 'DTSTART;VALUE=DATE:20260906' in content, content[:400])
+    # abroad
+    pg.click('[data-action="wiz-back"]')
+    pg.click('[data-res="abroad"]')
+    pg.click('[data-action="step-next"]')
+    hero = pg.inner_text('.result-hero')
+    body = pg.inner_text('body')
+    check('abroad uses 60 days', '۶۰ روز' in hero, hero)
+    # saved list
+    pg.click('.tab[data-nav="saved"]')
+    pg.wait_for_timeout(300)
+    check('saved item listed', 'پرونده نمونه' in pg.inner_text('body'))
+    pg.screenshot(path=f'{OUT}/06-saved-timeline.png')
+    pg.reload(wait_until='networkidle')
+    pg.click('.tab[data-nav="saved"]')
+    check('saved persists after reload', 'پرونده نمونه' in pg.inner_text('body'))
+    # add a future deadline so the home countdown appears
+    pg.click('.tab.plus')
+    pg.click('[data-action="goto-today"]')
+    pg.click('[data-action="step-next"]')
+    pg.click('[data-rule="cassation"]')
+    pg.click('[data-action="step-next"]')
+    pg.click('[data-action="step-next"]')
+    pg.fill('#save-title', 'فرجام — پرونده نمونه')
+    pg.click('[data-action="save-result"]')
+    pg.click('.tab[data-nav="home"]')
+    pg.wait_for_timeout(400)
+    check('home countdown shows saved', 'نزدیک‌ترین موعد شما' in pg.inner_text('body'))
+    pg.screenshot(path=f'{OUT}/07-home-countdown.png')
+    # legal service warning
+    pg.click('.tab.plus')
+    pg.fill('#typed', '1405/10/11'); pg.click('[data-action="apply-typed"]')
+    pg.click('[data-action="step-next"]')
+    pg.click('[data-rule="objection"]')
+    pg.click('[data-action="step-next"]')
+    pg.click('[data-service="legal"]')
+    pg.click('[data-action="step-next"]')
+    check('legal service warning', 'ابلاغ قانونی' in pg.inner_text('body'))
+    pg.screenshot(path=f'{OUT}/08-result-legal-service.png')
+    # holidays
+    pg.click('.tab[data-nav="holidays"]')
+    pg.click('[data-hy="1406"]')
+    hb = pg.inner_text('body')
+    check('1406 holidays listed', '۱۱ آبان' in hb and 'برآورد' in hb)
+    pg.screenshot(path=f'{OUT}/09-holidays.png')
+    pg.click('.tab[data-nav="guide"]')
+    pg.screenshot(path=f'{OUT}/10-guide.png')
+    # horizontal overflow
+    pg.click('.tab[data-nav="home"]')
+    check('no horizontal overflow', pg.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), pg.evaluate('document.documentElement.scrollWidth'))
+    # offline
+    pg.wait_for_timeout(1500)
+    ctx.set_offline(True)
+    try:
+        pg.reload(wait_until='load')
+        check('offline reload works', 'محاسبه مهلت' in pg.inner_text('body'))
+    except Exception as e:
+        check('offline reload works', False, e)
+    ctx.set_offline(False)
+    # manifest
+    m = pg.evaluate("fetch('./manifest.json').then(r=>r.json())")
+    check('manifest standalone', m.get('display') == 'standalone', m.get('display'))
+    b.close()
+json.dump(res, open('/workspace/deadline-calc/tests/e2e-results.json', 'w'), ensure_ascii=False, indent=1)
+print('errors:', res['errors'])
