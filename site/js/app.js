@@ -34,19 +34,34 @@ function toast(msg) {
 }
 const BADGE = '<span class="badge">⚠ نیازمند کنترل حقوقی</span>';
 
-const ICON = {
-  scale: '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M24 9v29M13 38h22" stroke="#1d3a5f" stroke-width="3" stroke-linecap="round"/><path d="M10 15h28" stroke="#1d3a5f" stroke-width="3" stroke-linecap="round"/><path d="M10 16v5M38 16v5" stroke="#1d3a5f" stroke-width="2"/><path d="M4 21a6 6 0 0 0 12 0z" fill="#f4a64a"/><path d="M32 21a6 6 0 0 0 12 0z" fill="#f4a64a"/><circle cx="24" cy="9" r="2.6" fill="#f4a64a"/></svg>',
-  calendar: '<svg viewBox="0 0 48 48" width="48" height="48"><rect x="8" y="11" width="32" height="29" rx="6" fill="#fff" stroke="#1d3a5f" stroke-width="2.5"/><path d="M8 20h32" stroke="#1d3a5f" stroke-width="2.5"/><path d="M16 7v7M32 7v7" stroke="#f4a64a" stroke-width="3" stroke-linecap="round"/><rect x="14" y="25" width="6" height="6" rx="1.5" fill="#cfe6e4"/><rect x="22" y="25" width="6" height="6" rx="1.5" fill="#f4a64a"/><rect x="30" y="25" width="6" height="6" rx="1.5" fill="#cfe6e4"/><rect x="14" y="33" width="6" height="4" rx="1.5" fill="#cfe6e4"/></svg>',
-  doc: '<svg viewBox="0 0 48 48" width="48" height="48"><rect x="11" y="6" width="26" height="36" rx="4" fill="#fff" stroke="#1d3a5f" stroke-width="2.5"/><path d="M17 16h14M17 22h14M17 28h9" stroke="#1d3a5f" stroke-width="2.5" stroke-linecap="round"/><circle cx="33" cy="34" r="6" fill="#f4a64a"/></svg>',
-  globe: '<svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="16" fill="#fff" stroke="#1d3a5f" stroke-width="2.5"/><path d="M8 24h32M24 8c6 6 6 26 0 32M24 8c-6 6-6 26 0 32" stroke="#1d3a5f" stroke-width="2" fill="none"/><circle cx="34" cy="14" r="4" fill="#f4a64a"/></svg>',
-  home: '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M8 24L24 10l16 14" stroke="#1d3a5f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M13 22v16h22V22" fill="#fff" stroke="#1d3a5f" stroke-width="2.5"/><rect x="21" y="28" width="6" height="10" fill="#f4a64a"/></svg>',
-  hourglass: '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M14 7h20M14 41h20" stroke="#1d3a5f" stroke-width="3" stroke-linecap="round"/><path d="M16 8c0 10 8 11 8 16s-8 6-8 16h16c0-10-8-11-8-16s8-6 8-16z" fill="#fff" stroke="#1d3a5f" stroke-width="2.5"/><path d="M19 36c1-5 5-6 5-6s4 1 5 6z" fill="#f4a64a"/></svg>',
+const paths = {
+  home: 'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+  saved: 'M6 3h12v18l-6-4-6 4Z',
+  wizard: 'M5 12h14M12 5v14',
+  holidays: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
+  guide: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+  today: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-14 5h2v2H7Z',
+  week: 'M3 6h18v14H3ZM7 3v5m10-5v5M3 11h18M7 15h1m4 0h1m4 0h.1',
+  all: 'M4 6l1 1 2-2m3 1h10M4 12l1 1 2-2m3 1h10M4 18l1 1 2-2m3 1h10',
+  past: 'M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v5l3 2',
+  arrow: 'M14 6l-6 6 6 6',
+  scale: 'M12 3v18m-5 0h10M4 6h16M5 6l-4 9q4 5 8 0ZM19 6l-4 9q4 5 8 0Z',
+  doc: 'M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6m-6 4h4',
+  court: 'M2 9l10-6 10 6ZM6 12v6m6-6v6m6-6v6M3 21h18',
+  edit: 'M12 4H4v16h16v-8M9 15l1-4 9-9 3 3-9 9Z',
+  globe: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
 };
+function glyph(name) {
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
+}
+document.querySelectorAll('.tab').forEach(tab => tab.insertAdjacentHTML('afterbegin', glyph(tab.dataset.nav)));
 
 // ---------- navigation ----------
 let screen = 'home';
 let wiz = null;
 function go(name) {
+  if (name === 'saved') savedFilter = 'all';
+  if (name === 'home') homeMonth = null;
   screen = name;
   if (name === 'wizard') wiz = newWizard();
   render();
@@ -65,7 +80,7 @@ function render() {
 }
 
 // ---------- calendar component ----------
-function calendarHTML({ y, m, selected, rangeStart, rangeEnd, cta, id = 'cal' }) {
+function calendarHTML({ y, m, selected, rangeStart, rangeEnd, cta, id = 'cal', deadlines }) {
   const first = J.j2d(y, m, 1);
   const offset = J.weekdayIndex(first);
   const len = J.monthLength(y, m);
@@ -84,20 +99,19 @@ function calendarHTML({ y, m, selected, rangeStart, rangeEnd, cta, id = 'cal' })
     if (hol && hol.kind !== 'friday') cls.push('holiday');
     if (jdn === t) cls.push('today');
     if (selected != null && jdn === selected) cls.push('sel');
-    let label = '';
+    const marked = deadlines?.has(jdn);
+    if (marked) cls.push('marked', urgency(jdn - t));
     if (rangeStart != null && rangeEnd != null && rangeEnd > rangeStart) {
       if (jdn === rangeStart) cls.push('range-start');
       else if (jdn === rangeEnd) cls.push('range-end');
       else if (jdn > rangeStart && jdn < rangeEnd) cls.push('in-range');
       if (col === 6) cls.push('row-end');
       if (col === 0) cls.push('row-start');
-      // label in the middle of the range on the row that contains the middle day
-      const mid = Math.round((rangeStart + rangeEnd) / 2);
-      
     }
-    cells += `<button type="button" class="${cls.join(' ')}" data-day="${jdn}" aria-label="${esc(longDate(jdn))}">${label}<span class="n">${fa(d)}</span></button>`;
+    const label = longDate(jdn) + (marked ? '، دارای موعد' : '');
+    cells += `<button type="button" class="${cls.join(' ')}" data-day="${jdn}" aria-label="${esc(label)}" ${deadlines && !marked ? 'disabled' : ''}><span class="n">${fa(d)}</span></button>`;
   }
-  const wd = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map((w, i) => `<div class="wd">${['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'][i]}</div>`).join('');
+  const wd = J.WEEKDAYS.map(w => `<div class="wd" title="${w}"><span>${w}</span><abbr>${w[0]}</abbr></div>`).join('');
   return `<div class="cal" id="${id}">
     <div class="cal-head">
       <button type="button" class="cal-nav" data-cal="prev" aria-label="ماه قبل"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -105,80 +119,93 @@ function calendarHTML({ y, m, selected, rangeStart, rangeEnd, cta, id = 'cal' })
       <button type="button" class="cal-nav" data-cal="next" aria-label="ماه بعد"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
     <div class="cal-grid">${wd}${cells}</div>
-    <div class="legend"><span><i style="background:#f4a64a"></i>تعطیل رسمی</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)"></i>امروز</span>${rangeStart != null ? '<span><i style="background:#cfe6e4"></i>بازه مهلت</span>' : ''}</div>
-    ${cta ? `<button type="button" class="btn btn-orange btn-block cta" data-action="${cta.action}">${cta.label}</button>` : ''}
+    <div class="legend">${deadlines ? '<span>نقطه‌ها نشان‌دهندهٔ موعدهای ذخیره‌شده‌اند.</span>' : '<span><i class="holiday-key"></i>تعطیل رسمی</span>'}<span><i class="today-key"></i>امروز</span>${rangeStart != null ? '<span><i class="range-key"></i>بازه مهلت</span>' : ''}</div>
+    ${cta ? `<button type="button" class="btn btn-primary btn-block cta" data-action="${cta.action}">${cta.label}</button>` : ''}
   </div>`;
 }
 
 // ---------- HOME ----------
-function upcoming() {
-  const t = today();
-  return savedDeadlines()
-    .filter((s) => s.lastJdn >= t).sort((a, b) => a.lastJdn - b.lastJdn);
-}
 function savedDeadlines() {
-  return state.saved.filter((s) => getRule(s.ruleId)).map((s) => ({
+  return state.saved.filter(s => getRule(s.ruleId)).map(s => ({
     ...s, article: getRule(s.ruleId).article, lastJdn: J.jdnFromKey(s.lastKey),
-  }));
+  })).sort((a, b) => a.lastJdn - b.lastJdn);
+}
+
+function urgency(days) {
+  return days < 0 ? 'past' : days <= 2 ? 'urgent' : days <= 7 ? 'soon' : 'later';
+}
+
+const deadlineGroups = [
+  ['today', 'مواعد امروز', 'urgent', days => days === 0],
+  ['week', 'این هفته', 'soon', (days, t) => days >= 0 && days <= 6 - J.weekdayIndex(t)],
+  ['all', 'همه', 'later', () => true],
+  ['past', 'گذشته', 'past', days => days < 0],
+];
+let savedFilter = 'all';
+let homeMonth = null;
+
+function summary(items, t) {
+  return deadlineGroups.map(([key, title, tone, match]) => {
+    const count = items.filter(s => match(s.lastJdn - t, t)).length;
+    return `<button class="metric ${tone}" data-filter="${key}">
+      <strong>${fa(count)}</strong>${glyph(key)}
+      <span>${title}</span>${glyph('arrow')}
+    </button>`;
+  }).join('');
+}
+
+function deadlineRow(s, t) {
+  const days = s.lastJdn - t;
+  const status = days < 0 ? 'گذشته' : days ? fa(days) + ' روز مانده' : 'امروز';
+  const date = J.d2j(s.lastJdn);
+  return `<button class="deadline ${urgency(days)}" data-action="open-saved" data-id="${esc(s.id)}">
+    <span class="stamp"><b>${fa(date.jd)}</b>${J.MONTHS[date.jm - 1]}</span>
+    <span class="details"><b>${esc(s.title || s.ruleTitle)}</b><small>${weekday(s.lastJdn)} · ${esc(s.article)}</small>
+      ${screen === 'saved' ? `<small>${esc(s.ruleTitle)} · ${shortDate(s.lastJdn)} · مبدأ: ${fa(esc(s.startKey).replaceAll('-', '/'))}</small>` : ''}</span>
+    <span class="status">${status}</span>
+  </button>`;
 }
 
 function renderHome() {
   const t = today();
-  const up = upcoming();
+  const items = savedDeadlines();
+  const up = items.filter(s => s.lastJdn >= t);
   const next = up[0];
-  let hero;
-  if (next) {
-    const rem = next.lastJdn - t;
-    const total = Math.max(1, next.lastJdn - J.jdnFromKey(next.startKey));
-    const pct = Math.max(0, Math.min(1, 1 - rem / total));
-    const C = 2 * Math.PI * 32;
-    hero = `<div class="hero">
-      <div class="hero-row">
-        <div>
-          <div class="eyebrow">نزدیک‌ترین موعد شما</div>
-          <div class="big">${esc(next.title || next.ruleTitle)}</div>
-          <div class="meta">آخرین روز: ${longDate(next.lastJdn)}</div>
-          <div style="margin-top:12px"><button class="btn btn-orange btn-sm" data-action="open-saved" data-id="${next.id}">مشاهده جزئیات</button></div>
-        </div>
-        <div class="ring"><svg viewBox="0 0 78 78"><circle class="track" cx="39" cy="39" r="32" fill="none" stroke-width="7"/><circle class="bar" cx="39" cy="39" r="32" fill="none" stroke-width="7" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg><div class="lbl">${rem === 0 ? 'امروز' : fa(rem) + ' روز'}</div></div>
+  const { jy, jm } = J.d2j(homeMonth ?? t);
+  const quick = [
+    ['appeal', 'تجدیدنظرخواهی', '۲۰ روز / خارج: ۲ ماه', 'scale'],
+    ['objection', 'واخواهی از حکم غیابی', '۲۰ روز از ابلاغ واقعی', 'doc'],
+    ['cassation', 'فرجام‌خواهی', '۲۰ روز / خارج: ۲ ماه', 'court'],
+    ['petition-defect', 'رفع نقص دادخواست', '۱۰ روز از ابلاغ', 'edit'],
+  ].map(([id, title, duration, icon]) => `<button class="tile" data-quick="${id}">
+    <span class="tile-head">${glyph(icon)}<span class="art">${getRule(id).article}</span></span>
+    <span class="t">${title}</span><span class="s">${duration}</span>${glyph('arrow')}
+  </button>`).join('');
+  return `<header class="heading">
+    <div><h1>مُهلت‌یار</h1><p>آخرین روز اقدام در دادرسی مدنی را محاسبه کنید.</p></div>
+    <span class="today-date">${glyph('today')}${longDate(t)}</span>
+  </header>
+  <div class="legal">${BADGE}<span>این برنامه دستیار محاسبه است و جایگزین بررسی حقوقی نیست.</span></div>
+  <div class="dashboard">
+    <section class="summary">
+      <div class="lead">
+        <div>${next ? `<small>نزدیک‌ترین موعد شما</small><h2>${longDate(next.lastJdn)}</h2><p>${esc(next.title || next.ruleTitle)}</p>` :
+          `<small>تقویم حقوقی من</small><h2>${fa(up.length)} موعد پیش رو</h2><p>برای ثبت اولین موعد، محاسبه را شروع کنید.</p>`}</div>
+        <button class="btn btn-primary" ${next ? `data-action="open-saved" data-id="${esc(next.id)}"` : 'data-nav="wizard"'}>${next ? 'مشاهده جزئیات' : 'شروع محاسبه'}</button>
       </div>
-    </div>`;
-  } else {
-    hero = `<div class="hero">
-      <div class="hero-row">
-        <div>
-          <div class="eyebrow">محاسبه مهلت‌های آیین دادرسی مدنی</div>
-          <div class="desc">تاریخ ابلاغ را وارد کنید، نوع ابلاغیه را انتخاب کنید تا آخرین روز اقدام محاسبه شود.</div>
-          <div style="margin-top:12px"><button class="btn btn-orange btn-sm" data-nav="wizard">شروع محاسبه</button></div>
-        </div>
-        <div style="width:84px;flex:none">${ICON.calendar}</div>
-      </div>
-    </div>`;
-  }
-  const tiles = [
-    ['appeal', 'تجدیدنظرخواهی', '۲۰ روز / خارج: ۲ ماه', 'ماده ۳۳۶', ICON.scale],
-    ['objection', 'واخواهی از حکم غیابی', '۲۰ روز از ابلاغ واقعی', 'ماده ۳۰۶', ICON.doc],
-    ['cassation', 'فرجام‌خواهی', '۲۰ روز / خارج: ۲ ماه', getRule('cassation').article, ICON.scale],
-    ['petition-defect', 'رفع نقص دادخواست', '۱۰ روز از ابلاغ', 'ماده ۵۴', ICON.doc],
-  ].map(([id, title, s, art, ic]) => `<button class="tile" data-quick="${id}"><div><div class="t">${title}</div><div class="s">${s}</div><span class="art">${art}</span></div><div class="illo">${ic}</div></button>`).join('');
-
-  const list = up.slice(0, 4);
-  const timeline = list.length ? `<div class="timeline">${list.map((s) => {
-    const rem = s.lastJdn - t;
-    const j = J.d2j(s.lastJdn);
-    return `<div class="tl-item"><div class="tl-time">${fa(j.jd)}<br>${J.MONTHS[j.jm - 1]}</div><div class="tl-dot"></div>
-      <button class="tl-card" style="width:100%;text-align:right" data-action="open-saved" data-id="${s.id}"><div><div class="t">${esc(s.title || s.ruleTitle)}</div><div class="s">${weekday(s.lastJdn)} ${shortDate(s.lastJdn)} · ${esc(s.article)}</div></div><span class="tag">${rem === 0 ? 'امروز' : fa(rem) + ' روز مانده'}</span></button></div>`;
-  }).join('')}</div>` : `<div class="card empty"><div>${ICON.scale}</div><div>هنوز موعدی ذخیره نکرده‌اید.</div><div class="small muted">پس از محاسبه، نتیجه را با یک عنوان دلخواه ذخیره کنید.</div></div>`;
-
-  return `<div class="top"><div><h1>مُهلت‌یار</h1><div class="intro">آخرین روز اقدام در دادرسی مدنی را محاسبه کنید.</div><div class="sub">امروز ${longDate(t)}</div></div><div class="avatar">${ICON.calendar}</div></div>
-  ${hero}
-  <h2 class="section">اقدامات پرکاربرد</h2>
-  <div class="tiles">${tiles}</div>
-  <h2 class="section">مواعد پیش رو</h2>
-  ${timeline}
-  <div style="text-align:center">${BADGE}</div>
-  <p class="disclaimer">این برنامه دستیار محاسبه است و جایگزین بررسی حقوقی نیست.</p>`;
+      <div class="metrics">${summary(items,t)}</div>
+    </section>
+    <section class="card upcoming">
+      <div class="section-head"><h2>${up.length === 1 ? 'نزدیک‌ترین موعد شما' : 'مواعد پیش رو'}</h2><button data-nav="saved">مشاهده همه ${glyph('arrow')}</button></div>
+      ${up.length ? up.slice(0, 3).map(s => deadlineRow(s,t)).join('') :
+        `<div class="blank">${glyph('today')}<b>موعدی در پیش ندارید.</b><button data-nav="wizard">محاسبهٔ جدید</button></div>`}
+    </section>
+    ${calendarHTML({ y: jy, m: jm, id: 'home-cal', deadlines: new Set(items.map(s => s.lastJdn)) })}
+    <section class="quick"><div class="section-head"><h2>اقدامات پرکاربرد</h2></div><div class="tiles">${quick}</div></section>
+  </div>`;
 }
+
+
 
 // ---------- WIZARD ----------
 function stepHeader(title, sub) {
@@ -221,7 +248,7 @@ function renderStep2() {
   <div class="chips">${groups.map((g) => `<button class="chip ${wiz.group === g ? 'on' : ''}" data-group="${g}">${g}</button>`).join('')}</div>
   <div class="tiles">${tiles || '<div class="empty" style="grid-column:1/-1">موردی پیدا نشد.</div>'}</div>
   ${customBox}
-  <button class="btn btn-orange btn-block" data-action="step-next" ${wiz.ruleId ? '' : 'disabled'}>ادامه</button>`;
+  <button class="btn btn-primary btn-block" data-action="step-next" ${wiz.ruleId ? '' : 'disabled'}>ادامه</button>`;
 }
 
 function renderStep3() {
@@ -234,12 +261,12 @@ function renderStep3() {
   const abroadTxt = rule.custom ? 'برای مهلت دلخواه، مدت واردشده شما استفاده می‌شود.' : rule.abroad === 'explicit' ? 'دو ماه (۶۰ روز) طبق متن همین ماده' : 'دو ماه طبق ماده ۴۴۶';
   return `${stepHeader('محل اقامت', `${rule.title} · ${rule.article}`)}
   <div class="card"><div class="field"><label>شخصی که مهلت برای اوست، مقیم کجاست؟</label></div><div class="choice" style="margin-top:8px">
-    <button class="opt ${wiz.residence === 'iran' ? 'selected' : ''}" data-res="iran"><span class="ic">${ICON.home}</span><div><div class="t">داخل کشور</div><div class="s">${rule.custom ? 'مدت دلخواه شما' : 'مهلت: ' + periodLabel(rule.period)}</div></div><span class="radio"></span></button>
-    <button class="opt ${wiz.residence === 'abroad' ? 'selected' : ''}" data-res="abroad"><span class="ic">${ICON.globe}</span><div><div class="t">خارج از کشور</div><div class="s">${abroadTxt}</div></div><span class="radio"></span></button>
+    <button class="opt ${wiz.residence === 'iran' ? 'selected' : ''}" data-res="iran"><span class="ic">${glyph('home')}</span><div><div class="t">داخل کشور</div><div class="s">${rule.custom ? 'مدت دلخواه شما' : 'مهلت: ' + periodLabel(rule.period)}</div></div><span class="radio"></span></button>
+    <button class="opt ${wiz.residence === 'abroad' ? 'selected' : ''}" data-res="abroad"><span class="ic">${glyph('globe')}</span><div><div class="t">خارج از کشور</div><div class="s">${abroadTxt}</div></div><span class="radio"></span></button>
   </div></div>
   ${starts}
   ${service}
-  <button class="btn btn-orange btn-block" data-action="step-next">محاسبه آخرین روز اقدام</button>`;
+  <button class="btn btn-primary btn-block" data-action="step-next">محاسبه آخرین روز اقدام</button>`;
 }
 
 function computeCurrent() {
@@ -290,11 +317,11 @@ function renderResult(savedItem) {
 
   return `${savedItem ? `<div class="wiz-head"><button class="back" data-action="back-saved" aria-label="بازگشت"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>${esc(savedItem.title || rule.title)}</h1><div class="sub">موعد ذخیره‌شده</div></div></div>` : stepHeader('نتیجه محاسبه', rule.title)}
   <div class="hero result-hero">
-    <div style="margin-bottom:8px"><span class="badge dark">⚠ نیازمند کنترل حقوقی</span></div>
+    <div style="margin-bottom:8px"><span class="badge dark">⚠ نیازمند کنترل حقوقی</span> <small>جایگزین بررسی حقوقی نیست</small></div>
     <div class="k">آخرین روز اقدام</div>
     <div class="date">${fa(J.d2j(r.lastJdn).jd)} ${J.MONTHS[J.d2j(r.lastJdn).jm - 1]} ${fa(J.d2j(r.lastJdn).jy)}</div>
     <div class="wd">${weekday(r.lastJdn)}</div>
-    <div class="count-pills"><span class="pill ${rem <= 3 ? 'orange' : ''}">${remTxt}</span><span class="pill">مهلت: ${fa(r.days)} روز</span></div>
+    <div class="count-pills"><span class="pill ${urgency(rem)}">${remTxt}</span><span class="pill">مهلت: ${fa(r.days)} روز</span></div>
   </div>
   <div class="card">
     <div class="kv"><span class="k">نوع اقدام</span><span class="v">${rule.title}</span></div>
@@ -318,9 +345,9 @@ function renderResult(savedItem) {
   ${laws.map((l) => `<div class="law"><div class="a">${esc(l.a)}</div><p>«${esc(l.q)}»</p></div>`).join('')}
   ${r.warnings.map((w) => `<div class="warn">⚠ ${esc(w)}</div>`).join('')}
   ${r.notes.map((n) => `<div class="note">${esc(n)}</div>`).join('')}
-  ${savedItem ? `<div class="actions"><button class="btn btn-orange" data-action="ics" data-id="${savedItem.id}">افزودن به تقویم گوشی</button><button class="btn btn-ghost" data-action="delete-saved" data-id="${savedItem.id}">حذف</button></div>` : `
+  ${savedItem ? `<div class="actions"><button class="btn btn-primary" data-action="ics" data-id="${savedItem.id}">افزودن به تقویم گوشی</button><button class="btn btn-ghost" data-action="delete-saved" data-id="${savedItem.id}">حذف</button></div>` : `
   <div class="card"><div class="field"><label for="save-title">عنوان دلخواه برای ذخیره (اختیاری)</label><input class="input" id="save-title" placeholder="مثلاً پرونده الف — تجدیدنظر" maxlength="60"></div>
-  <div class="actions" style="margin-top:10px"><button class="btn btn-orange" data-action="save-result">ذخیره در مواعد من</button><button class="btn btn-navy" data-action="ics">تقویم گوشی (.ics)</button></div></div>
+  <div class="actions" style="margin-top:10px"><button class="btn btn-primary" data-action="save-result">ذخیره در مواعد من</button><button class="btn btn-navy" data-action="ics">تقویم گوشی (.ics)</button></div></div>
   <button class="btn btn-mint btn-block" data-action="restart">محاسبه جدید</button>`}
   <p class="disclaimer">${BADGE}<br>نتیجه این برنامه صرفاً دستیار محاسبه است و نظر یا مشاوره حقوقی محسوب نمی‌شود. تاریخ ابلاغ، نوع ابلاغ، اقامت خارج از کشور، تعطیلات رسمی و قمری و مقررات خاص هر پرونده باید توسط وکیل یا مرجع صالح کنترل شود.</p>`;
 }
@@ -336,15 +363,14 @@ function renderSaved() {
     savedDetail = null;
   }
   const t = today();
-  const items = savedDeadlines().sort((a, b) => a.lastJdn - b.lastJdn);
-  const body = items.length ? `<div class="timeline">${items.map((s) => {
-    const rem = s.lastJdn - t;
-    const j = J.d2j(s.lastJdn);
-    return `<div class="tl-item"><div class="tl-time">${fa(j.jd)}<br>${J.MONTHS[j.jm - 1]}</div><div class="tl-dot ${rem < 0 ? 'navy' : ''}"></div>
-      <button class="tl-card ${rem < 0 ? 'white' : ''}" style="width:100%;text-align:right" data-action="open-saved" data-id="${s.id}"><div><div class="t">${esc(s.title || s.ruleTitle)}</div><div class="s">${esc(s.ruleTitle)} · ${weekday(s.lastJdn)} ${shortDate(s.lastJdn)}</div><div class="s">مبدأ: ${fa(s.startKey.replace(/-/g, '/'))} · ${esc(s.article)}</div></div><span class="tag">${rem > 0 ? fa(rem) + ' روز' : rem === 0 ? 'امروز' : 'گذشته'}</span></button></div>`;
-  }).join('')}</div>` : `<div class="card empty"><div>${ICON.doc}</div><div>هنوز موعدی ذخیره نشده است.</div><button class="btn btn-orange btn-sm" style="margin-top:12px" data-nav="wizard">محاسبه جدید</button></div>`;
-  return `<div class="top"><div><h1>مواعد <span class="accent">من</span></h1><div class="sub">فقط روی همین دستگاه ذخیره می‌شود</div></div><div class="avatar">${ICON.doc}</div></div>${body}
-  <p class="disclaimer">اطلاعات ذخیره‌شده از گوشی شما خارج نمی‌شود. عنوان پرونده را طوری بنویسید که محرمانگی موکل حفظ شود.</p>`;
+  const group = deadlineGroups.find(([key]) => savedFilter === key);
+  const items = savedDeadlines().filter(s => group ? group[3](s.lastJdn - t, t) : s.lastJdn === savedFilter);
+  const filters = deadlineGroups.map(([key, title]) => `<button class="chip ${key === savedFilter ? 'on' : ''}" data-filter="${key}">${title}</button>`).join('');
+  return `<div class="top"><div><h1>مواعد من</h1><div class="sub">فقط روی همین دستگاه ذخیره می‌شود</div></div></div>
+    <div class="chips">${filters}</div>
+    ${group ? '' : `<b>${longDate(savedFilter)}</b>`}
+    <section class="card">${items.map(s => deadlineRow(s, t)).join('') || '<div class="blank">موعدی در این فهرست نیست.<button data-nav="wizard">محاسبهٔ جدید</button></div>'}</section>
+    <p class="disclaimer">اطلاعات ذخیره‌شده از گوشی شما خارج نمی‌شود. عنوان پرونده را طوری بنویسید که محرمانگی موکل حفظ شود.</p>`;
 }
 
 function hydrate(item) {
@@ -369,7 +395,7 @@ function renderHolidays() {
   }).join('');
   const extras = state.extraHolidays.length ? state.extraHolidays.map((h) => `<div class="hol-row"><div class="dt">${fa(h.date.replace(/-/g, '/'))}</div><div class="grow small">${esc(h.title || 'تعطیل اعلامی')}</div><button class="btn btn-ghost btn-sm" data-action="del-extra" data-date="${h.date}">حذف</button></div>`).join('') : '<div class="small muted">تعطیل اضافه‌ای ثبت نشده است.</div>';
   const removed = state.removedHolidays.length ? `<div class="small muted" style="margin-top:8px">روزهایی که شما «روز کاری» علامت زده‌اید: ${state.removedHolidays.map((d) => fa(d.replace(/-/g, '/'))).join('، ')} <button class="btn btn-ghost btn-sm" data-action="clear-removed">پاک کردن</button></div>` : '';
-  return `<div class="top"><div><h1>تعطیلات <span class="accent">رسمی</span></h1><div class="sub">جمعه‌ها همیشه تعطیل حساب می‌شوند</div></div><div class="avatar">${ICON.home}</div></div>
+  return `<div class="top"><div><h1>تعطیلات <span class="accent">رسمی</span></h1><div class="sub">جمعه‌ها همیشه تعطیل حساب می‌شوند</div></div><div class="avatar">${glyph('home')}</div></div>
   <div class="chips"><button class="chip ${y === 1405 ? 'on' : ''}" data-hy="1405">سال ۱۴۰۵</button><button class="chip ${y === 1406 ? 'on' : ''}" data-hy="1406">سال ۱۴۰۶</button></div>
   <div class="card"><div class="small" style="margin-bottom:6px;color:var(--navy);font-weight:700">${esc(src.title)}</div>${rows}</div>
   <div class="warn">تعطیلات قمری (با برچسب «قمری») به رؤیت هلال بستگی دارد و ممکن است یک روز جابه‌جا شود. موارد «برآورد» هنوز با رؤیت هلال تأیید نشده‌اند. ${y === 1406 ? 'برای شهادت حضرت فاطمه (س) در ۱۴۰۶ برخی سایت‌ها ۱۲ آبان نوشته‌اند، اما تقویم رسمی ژئوفیزیک ۱۱ آبان را نشان می‌دهد؛ برنامه ۱۱ آبان را مبنا گرفته است.' : ''}</div>
@@ -380,7 +406,7 @@ function renderHolidays() {
     <div style="font-weight:800;color:var(--navy);margin-bottom:8px">تعطیلی موردی (مثلاً آلودگی هوا یا تعطیلی اعلامی)</div>
     <div class="field"><label for="extra-date">تاریخ شمسی</label><input class="input" id="extra-date" inputmode="numeric" placeholder="۱۴۰۵/۱۱/۱۵"></div>
     <div class="field" style="margin-top:8px"><label for="extra-title">توضیح (اختیاری)</label><input class="input" id="extra-title" maxlength="50" placeholder="مثلاً تعطیلی آلودگی هوا"></div>
-    <div class="actions" style="margin-top:10px"><button class="btn btn-orange" data-action="add-extra">افزودن تعطیل</button><button class="btn btn-ghost" data-action="add-removed">این روز کاری است</button></div>
+    <div class="actions" style="margin-top:10px"><button class="btn btn-primary" data-action="add-extra">افزودن تعطیل</button><button class="btn btn-ghost" data-action="add-removed">این روز کاری است</button></div>
     <div style="margin-top:10px">${extras}</div>${removed}
   </div>
   <p class="disclaimer">منبع ۱۴۰۵: جدول تعطیلات رسمی مرکز تقویم مؤسسه ژئوفیزیک دانشگاه تهران. منبع ۱۴۰۶: تقویم رسمی ۱۴۰۶ (نسخه نهایی) همان مرکز. برای سال‌های دیگر فقط جمعه‌ها لحاظ می‌شود و هشدار نمایش داده می‌شود.</p>`;
@@ -388,7 +414,7 @@ function renderHolidays() {
 
 // ---------- GUIDE ----------
 function renderGuide() {
-  return `<div class="top"><div><h1>راهنما و <span class="accent">قواعد شمارش</span></h1><div class="sub">${LAW}</div></div><div class="avatar">${ICON.calendar}</div></div>
+  return `<div class="top"><div><h1>راهنما و <span class="accent">قواعد شمارش</span></h1><div class="sub">${LAW}</div></div><div class="avatar">${glyph('today')}</div></div>
   <div class="card"><ol style="margin:0;padding-inline-start:20px;line-height:2;font-size:14px">
     <li>تاریخ ابلاغ را در تقویم انتخاب کنید یا بنویسید.</li>
     <li>نوع ابلاغیه یا اقدام را انتخاب کنید.</li>
@@ -448,17 +474,35 @@ function parseTyped(str) {
   return J.j2d(y, mo, d);
 }
 
+function showSaved(filter) {
+  savedFilter = filter;
+  savedDetail = null;
+  calView = null;
+  screen = 'saved';
+  render();
+  window.scrollTo(0, 0);
+}
+
 function bind() {
+  view.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => showSaved(b.dataset.filter)));
   view.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { savedDetail = null; calView = null; go(b.dataset.nav); }));
   view.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
     wiz = newWizard(); wiz.ruleId = b.dataset.quick; wiz.startKind = getRule(wiz.ruleId).starts?.[0].id ?? null; wiz.step = 1; screen = 'wizard'; render(); window.scrollTo(0, 0);
   }));
   view.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
+    if (screen === 'home') return showSaved(+b.dataset.day);
     if (screen !== 'wizard' || wiz.step !== 1) return;
     wiz.startJdn = +b.dataset.day; wiz.typed = ''; render();
   }));
   view.querySelectorAll('[data-cal]').forEach((b) => b.addEventListener('click', () => {
     const dir = b.dataset.cal === 'next' ? 1 : -1;
+    if (screen === 'home') {
+      const { jy, jm } = J.d2j(homeMonth ?? today());
+      const first = J.j2d(jy, jm, 1);
+      homeMonth = dir > 0 ? first + J.monthLength(jy, jm) : first - 1;
+      render();
+      return;
+    }
     const inResult = b.closest('#result-cal');
     if (inResult) {
       const base = calView || (() => { const j = J.d2j((savedDetail ? hydrate(state.saved.find((s) => s.id === savedDetail)).computed : wiz.result).lastJdn); return { y: j.jy, m: j.jm }; })();
@@ -531,6 +575,7 @@ function onAction(action, el) {
     const item = currentItemForExport();
     if (item) downloadIcs(item);
   } else if (action === 'open-saved') {
+    if (screen === 'home') savedFilter = 'all';
     savedDetail = el.dataset.id; screen = 'saved'; calView = null; render(); window.scrollTo(0, 0);
   } else if (action === 'back-saved') {
     savedDetail = null; render();
