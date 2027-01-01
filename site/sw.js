@@ -1,4 +1,6 @@
-const CACHE = 'dadhesab-plus-v1';
+const CACHE = 'mohlatyar-v2';
+// Caches left behind by the previous brand name are removed on activate.
+const OLD_CACHE_PREFIXES = ['mohlatyar-', 'dadhesab-plus-'];
 const ASSETS = [
   './', './index.html', './css/app.css', './manifest.json',
   './js/app.js', './js/jalali.js', './js/calc.js', './js/rules.js', './js/holidays.js',
@@ -12,7 +14,7 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('dadhesab-plus-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => OLD_CACHE_PREFIXES.some((p) => k.startsWith(p)) && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (event) => {

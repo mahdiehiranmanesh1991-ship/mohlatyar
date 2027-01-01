@@ -1,37 +1,37 @@
-from PIL import Image, ImageDraw, ImageFilter
+"""Generate the مُهلت‌یار app icons: solid navy background, centered white «م».
+
+Run from the `site` directory:  python3 ../tests/make-icons.py
+Requires Pillow (with FreeType woff2 support) and the bundled Vazirmatn font.
+"""
+from PIL import Image, ImageDraw, ImageFont
+
 S = 1024
-def icon(scale=1.0):
-    im = Image.new("RGBA", (S, S), (29, 58, 95, 255))
-    px = im.load()
-    for y in range(S):
-        for x in range(S):
-            t = (x + y) / (2 * (S - 1))
-            px[x, y] = (round(39 - 14*t), round(74 - 20*t), round(117 - 30*t), 255)
+NAVY = (29, 58, 95, 255)
+WHITE = (255, 255, 255, 255)
+FONT_PATH = "fonts/Vazirmatn-Variable.woff2"
+LETTER = "\u0645"  # م
+
+
+def icon(letter_scale=0.62):
+    im = Image.new("RGBA", (S, S), NAVY)
     d = ImageDraw.Draw(im)
-    def sc(v): return S/2 + (v - S/2) * scale
-    def box(c): return tuple(sc(v) for v in c)
-    # calendar card
-    d.rounded_rectangle(box((232, 250, 792, 800)), radius=70*scale, fill=(251, 251, 250, 255))
-    d.rounded_rectangle(box((232, 250, 792, 380)), radius=70*scale, fill=(244, 166, 74, 255))
-    d.rectangle(box((232, 330, 792, 380)), fill=(244, 166, 74, 255))
-    for x in (360, 664):
-        d.rounded_rectangle(box((x-22, 200, x+22, 300)), radius=22*scale, fill=(207, 230, 228, 255))
-    # day dots
-    cols = [330, 450, 570, 690]
-    rows = [470, 580, 690]
-    for r, y in enumerate(rows):
-        for c, x in enumerate(cols):
-            if r == 2 and c == 3: continue
-            col = (29, 58, 95, 255)
-            rad = 26
-            if r == 1 and c == 2:
-                d.ellipse(box((x-46, y-46, x+46, y+46)), fill=(244, 166, 74, 255))
-                col = (255, 255, 255, 255)
-            d.ellipse(box((x-rad, y-rad, x+rad, y+rad)), fill=col)
+    font = ImageFont.truetype(FONT_PATH, int(S * letter_scale * 1.25))
+    try:
+        font.set_variation_by_axes([800])
+    except Exception:
+        pass
+    # Center the glyph's ink box (not its em box) on the canvas.
+    l, t, r, b = d.textbbox((0, 0), LETTER, font=font, anchor="ls")
+    x = S / 2 - (l + r) / 2
+    y = S / 2 - (t + b) / 2
+    d.text((x, y), LETTER, font=font, fill=WHITE, anchor="ls")
     return im
+
+
 base = icon()
 base.resize((180, 180), Image.LANCZOS).convert("RGB").save("icons/apple-touch-icon.png")
 base.resize((192, 192), Image.LANCZOS).save("icons/icon-192.png")
 base.resize((512, 512), Image.LANCZOS).save("icons/icon-512.png")
-icon(0.78).resize((512, 512), Image.LANCZOS).save("icons/icon-maskable-512.png")
+# Maskable: keep the letter inside the ~80% safe zone.
+icon(0.46).resize((512, 512), Image.LANCZOS).save("icons/icon-maskable-512.png")
 print("icons ok")
