@@ -1,13 +1,19 @@
-import json, sys
+"""Run against the local site after python -m playwright install chromium.
+Set CHROME_BIN to use a system browser or E2E_OUTPUT to move reports.
+"""
+import json, os, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8791/'
-OUT = '/workspace/deadline-calc/screenshots'
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8877/'
+OUT = Path(os.environ.get('E2E_OUTPUT', 'test-results'))
+OUT.mkdir(parents=True, exist_ok=True)
+chrome = os.getenv('CHROME_BIN')
 res = {'errors': [], 'checks': []}
 def check(name, cond, detail=''):
     res['checks'].append({'name': name, 'ok': bool(cond), 'detail': str(detail)[:300]})
     print(('PASS ' if cond else 'FAIL ') + name + (' :: ' + str(detail)[:300] if detail else ''))
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=chrome)
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='fa-IR', timezone_id='Asia/Tehran')
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: res['errors'].append(str(e)))
@@ -109,5 +115,7 @@ with sync_playwright() as p:
     m = pg.evaluate("fetch('./manifest.json').then(r=>r.json())")
     check('manifest standalone', m.get('display') == 'standalone', m.get('display'))
     b.close()
-json.dump(res, open('/workspace/deadline-calc/tests/e2e-results.json', 'w'), ensure_ascii=False, indent=1)
+(OUT / 'e2e-results.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
 print('errors:', res['errors'])
+if res['errors'] or any(not item['ok'] for item in res['checks']):
+    sys.exit(1)
