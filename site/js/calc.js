@@ -62,7 +62,7 @@ export function computeDeadline(input, holidayOpts = {}) {
   let periodSource;
   if (rule.custom) {
     period = input.custom || { n: 10, unit: 'day' };
-    periodSource = 'مدت دلخواه شما';
+    periodSource = 'طبق تعیین دادگاه';
   } else if (abroad) {
     if (rule.abroad === 'explicit') {
       period = rule.abroadPeriod;

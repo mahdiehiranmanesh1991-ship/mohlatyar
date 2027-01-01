@@ -140,3 +140,28 @@ test('leap day boundary 1403', () => {
   assert.equal(r.rawLastJdn, J(1403, 12, 15) + 21);
   assert.equal(K(r.rawLastJdn), '1404-01-06');
 });
+
+test('reviewed citations, origins and result labels', () => {
+  const date = '1405-05-25';
+  for (const [id, article, starts, days] of [
+    ['cassation', 'مواد ۳۹۷، ۳۹۸ و ۳۹۹', ['conflict'], 20],
+    ['retrial', 'مواد ۴۲۷ تا ۴۳۰', ['conflict', 'forgery', 'hidden-doc'], 20],
+    ['notice-fee', 'ماده ۵۵', ['office-notice', 'rejection'], 30],
+  ]) {
+    for (const startKind of starts) {
+      const result = run(id, date, { startKind });
+      assert.equal(result.rule.article, article);
+      const start = result.rule.starts.find(s => s.id === startKind);
+      assert.ok(start);
+      if (start.note) assert.ok(result.notes.includes(start.note));
+      assert.equal(result.rawLastJdn, jdnFromKey(date) + days + 1);
+    }
+  }
+  assert.doesNotMatch(run('appeal-answer', date).rule.quote, /تجدیدنظرخوانده/);
+  assert.throws(() => run('prosecutor-cassation', date), /نامعتبر/);
+  assert.match(run('interim-suit', date).rule.duties, /تقدیم دادخواست اصل دعوا و تسلیم گواهی آن به دادگاه صادرکننده دستور موقت/);
+  const custom = run('custom', date, { residence: 'abroad', custom: { n: 3, unit: 'day' } });
+  assert.equal(custom.days, 3);
+  assert.equal(custom.rule.article, 'مواد ۴۴۲ تا ۴۴۵');
+  assert.equal(custom.periodSource, 'طبق تعیین دادگاه');
+});

@@ -1,4 +1,4 @@
-const CACHE = 'mohlatyar-v2';
+const CACHE = 'mohlatyar-v3';
 // Caches left behind by the previous brand name are removed on activate.
 const OLD_CACHE_PREFIXES = ['mohlatyar-', 'dadhesab-plus-'];
 const ASSETS = [

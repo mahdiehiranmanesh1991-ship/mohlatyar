@@ -113,9 +113,15 @@ function calendarHTML({ y, m, selected, rangeStart, rangeEnd, cta, id = 'cal' })
 // ---------- HOME ----------
 function upcoming() {
   const t = today();
-  return state.saved.map((s) => ({ ...s, lastJdn: J.jdnFromKey(s.lastKey) }))
+  return savedDeadlines()
     .filter((s) => s.lastJdn >= t).sort((a, b) => a.lastJdn - b.lastJdn);
 }
+function savedDeadlines() {
+  return state.saved.filter((s) => getRule(s.ruleId)).map((s) => ({
+    ...s, article: getRule(s.ruleId).article, lastJdn: J.jdnFromKey(s.lastKey),
+  }));
+}
+
 function renderHome() {
   const t = today();
   const up = upcoming();
@@ -152,7 +158,7 @@ function renderHome() {
   const tiles = [
     ['appeal', 'تجدیدنظرخواهی', '۲۰ روز / خارج: ۲ ماه', 'ماده ۳۳۶', ICON.scale],
     ['objection', 'واخواهی از حکم غیابی', '۲۰ روز از ابلاغ واقعی', 'ماده ۳۰۶', ICON.doc],
-    ['cassation', 'فرجام‌خواهی', '۲۰ روز / خارج: ۲ ماه', 'مواد ۳۹۷ و ۳۹۸', ICON.scale],
+    ['cassation', 'فرجام‌خواهی', '۲۰ روز / خارج: ۲ ماه', getRule('cassation').article, ICON.scale],
     ['petition-defect', 'رفع نقص دادخواست', '۱۰ روز از ابلاغ', 'ماده ۵۴', ICON.doc],
   ].map(([id, title, s, art, ic]) => `<button class="tile" data-quick="${id}"><div><div class="t">${title}</div><div class="s">${s}</div><span class="art">${art}</span></div><div class="illo">${ic}</div></button>`).join('');
 
@@ -164,14 +170,14 @@ function renderHome() {
       <button class="tl-card" style="width:100%;text-align:right" data-action="open-saved" data-id="${s.id}"><div><div class="t">${esc(s.title || s.ruleTitle)}</div><div class="s">${weekday(s.lastJdn)} ${shortDate(s.lastJdn)} · ${esc(s.article)}</div></div><span class="tag">${rem === 0 ? 'امروز' : fa(rem) + ' روز مانده'}</span></button></div>`;
   }).join('')}</div>` : `<div class="card empty"><div>${ICON.scale}</div><div>هنوز موعدی ذخیره نکرده‌اید.</div><div class="small muted">پس از محاسبه، نتیجه را با یک عنوان دلخواه ذخیره کنید.</div></div>`;
 
-  return `<div class="top"><div><h1>محاسبه مهلت‌ها<br>و مواعد <span class="accent">قانونی</span></h1><div class="sub">امروز ${longDate(t)}</div></div><div class="avatar">${ICON.calendar}</div></div>
+  return `<div class="top"><div><h1>مُهلت‌یار</h1><div class="intro">آخرین روز اقدام در دادرسی مدنی را محاسبه کنید.</div><div class="sub">امروز ${longDate(t)}</div></div><div class="avatar">${ICON.calendar}</div></div>
   ${hero}
   <h2 class="section">اقدامات پرکاربرد</h2>
   <div class="tiles">${tiles}</div>
   <h2 class="section">مواعد پیش رو</h2>
   ${timeline}
   <div style="text-align:center">${BADGE}</div>
-  <p class="disclaimer">این برنامه دستیار محاسبه است و جایگزین بررسی حقوقی پرونده نیست.</p>`;
+  <p class="disclaimer">این برنامه دستیار محاسبه است و جایگزین بررسی حقوقی نیست.</p>`;
 }
 
 // ---------- WIZARD ----------
@@ -292,6 +298,7 @@ function renderResult(savedItem) {
   </div>
   <div class="card">
     <div class="kv"><span class="k">نوع اقدام</span><span class="v">${rule.title}</span></div>
+    ${rule.duties ? `<div class="kv"><span class="k">تکالیف</span><span class="v">${rule.duties}</span></div>` : ''}
     <div class="kv"><span class="k">تاریخ مبدأ</span><span class="v">${longDate(r.startJdn)}</span></div>
     ${startKind ? `<div class="kv"><span class="k">نوع مبدأ</span><span class="v">${startKind.label}</span></div>` : ''}
     <div class="kv"><span class="k">محل اقامت</span><span class="v">${r.abroad ? 'خارج از کشور' : 'داخل کشور'}</span></div>
@@ -329,7 +336,7 @@ function renderSaved() {
     savedDetail = null;
   }
   const t = today();
-  const items = state.saved.map((s) => ({ ...s, lastJdn: J.jdnFromKey(s.lastKey) })).sort((a, b) => a.lastJdn - b.lastJdn);
+  const items = savedDeadlines().sort((a, b) => a.lastJdn - b.lastJdn);
   const body = items.length ? `<div class="timeline">${items.map((s) => {
     const rem = s.lastJdn - t;
     const j = J.d2j(s.lastJdn);
@@ -444,7 +451,7 @@ function parseTyped(str) {
 function bind() {
   view.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => { savedDetail = null; calView = null; go(b.dataset.nav); }));
   view.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
-    wiz = newWizard(); wiz.ruleId = b.dataset.quick; wiz.step = 1; screen = 'wizard'; render(); window.scrollTo(0, 0);
+    wiz = newWizard(); wiz.ruleId = b.dataset.quick; wiz.startKind = getRule(wiz.ruleId).starts?.[0].id ?? null; wiz.step = 1; screen = 'wizard'; render(); window.scrollTo(0, 0);
   }));
   view.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
     if (screen !== 'wizard' || wiz.step !== 1) return;

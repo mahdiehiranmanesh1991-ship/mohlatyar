@@ -1,13 +1,18 @@
-import json, sys
+import json
+import os
+import sys
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8791/'
-OUT = '/workspace/deadline-calc/screenshots'
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[1] / 'screenshots'
+OUT.mkdir(parents=True, exist_ok=True)
 res = {'errors': [], 'checks': []}
 def check(name, cond, detail=''):
     res['checks'].append({'name': name, 'ok': bool(cond), 'detail': str(detail)[:300]})
     print(('PASS ' if cond else 'FAIL ') + name + (' :: ' + str(detail)[:300] if detail else ''))
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = p.chromium.launch(executable_path=os.getenv('CHROME_PATH'), channel='chrome' if not os.getenv('CHROME_PATH') else None)
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='fa-IR', timezone_id='Asia/Tehran')
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: res['errors'].append(str(e)))
@@ -101,13 +106,44 @@ with sync_playwright() as p:
     ctx.set_offline(True)
     try:
         pg.reload(wait_until='load')
-        check('offline reload works', 'محاسبه مهلت' in pg.inner_text('body'))
+        check('offline reload works', pg.inner_text('h1') == 'مُهلت‌یار' and 'نزدیک‌ترین موعد شما' in pg.inner_text('body'))
     except Exception as e:
         check('offline reload works', False, e)
     ctx.set_offline(False)
     # manifest
     m = pg.evaluate("fetch('./manifest.json').then(r=>r.json())")
     check('manifest standalone', m.get('display') == 'standalone', m.get('display'))
+
+    for rule, origin, expected in [
+        ('cassation', 'conflict', 'آخرین ابلاغ هر یک از دو حکم مغایر'),
+        ('retrial', 'conflict', 'ماده ۴۲۸'),
+        ('retrial', 'forgery', 'ماده ۴۲۹'),
+        ('retrial', 'hidden-doc', 'ماده ۴۳۰'),
+        ('notice-fee', 'office-notice', 'تاریخ ابلاغ اخطاریه دفتر'),
+        ('notice-fee', 'rejection', 'از تاریخ ابلاغ دادنامه رد اعسار'),
+        ('interim-suit', None, 'تقدیم دادخواست اصل دعوا و تسلیم گواهی آن به دادگاه صادرکننده دستور موقت'),
+        ('custom', None, 'طبق تعیین دادگاه'),
+    ]:
+        pg.click('.tab.plus')
+        pg.click('[data-action="step-next"]')
+        assert not pg.locator('[data-rule="prosecutor-cassation"]').count()
+        pg.click(f'[data-rule="{rule}"]')
+        pg.click('[data-action="step-next"]')
+        if origin:
+            pg.click(f'[data-start="{origin}"]')
+        pg.click('[data-action="step-next"]')
+        check(f'{rule} {origin}', expected in pg.inner_text('.kv:has(.k:text-is("نوع مبدأ"))') if origin else expected in pg.inner_text('body'))
+        if rule == 'custom':
+            check('custom citation', 'مواد ۴۴۲ تا ۴۴۵' in pg.inner_text('body') and 'none' not in pg.inner_text('body'))
+
+    desktop = b.new_page(viewport={'width': 1440, 'height': 960})
+    desktop.goto(BASE, wait_until='networkidle')
+    check('home identity', desktop.inner_text('h1') == 'مُهلت‌یار' and 'جایگزین بررسی حقوقی نیست' in desktop.inner_text('body'))
+    check('desktop layout', desktop.evaluate("""new Set([...document.querySelectorAll('.tile')].map(t => t.offsetLeft)).size === 4 &&
+        document.querySelector('.tabbar').offsetWidth > 900 && document.documentElement.scrollWidth <= innerWidth"""))
+    desktop.screenshot(path=f'{OUT}/desktop.png')
     b.close()
-json.dump(res, open('/workspace/deadline-calc/tests/e2e-results.json', 'w'), ensure_ascii=False, indent=1)
+
+(OUT / 'e2e-results.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
 print('errors:', res['errors'])
+sys.exit(int(bool(res['errors']) or not all(c['ok'] for c in res['checks'])))

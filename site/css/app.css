@@ -242,3 +242,24 @@ h2.section { margin: 6px 6px -4px; font-size: 20px; font-weight: 800; color: var
 .switch.on .sw { background: var(--orange); }
 .switch.on .sw::after { transform: translateX(-20px); }
 .footer-space { height: 4px; }
+
+.intro { color: var(--navy); font-size: 15px; line-height: 1.8; }
+@media (min-width: 900px) {
+  .app { max-width: 1200px; padding-inline: 32px; }
+  .top { align-items: center; }
+  .top h1 { font-size: 34px; }
+  .intro { font-size: 17px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tile { padding: 18px; }
+  .tile[data-quick] { flex-direction: row; align-items: center; }
+  .tile .illo { align-self: center; }
+  .hero { padding: 24px 32px; }
+  .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal { width: 100%; max-width: 680px; align-self: center; }
+  .tabbar { max-width: 1136px; width: calc(100% - 64px); }
+  .tab { flex-direction: row; justify-content: center; gap: 10px; font-size: 15px; color: var(--muted); }
+  .tab.active { background: var(--mint); border-radius: var(--radius); }
+  .tab.active::after { display: none; }
+  .plus-btn { width: 46px; height: 46px; margin: 0; }
+  .tab.plus::after { content: attr(aria-label); color: var(--navy); font-weight: 700; }
+}
