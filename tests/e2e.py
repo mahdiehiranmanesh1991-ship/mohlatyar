@@ -136,12 +136,60 @@ with sync_playwright() as p:
         if rule == 'custom':
             check('custom citation', 'مواد ۴۴۲ تا ۴۴۵' in pg.inner_text('body') and 'none' not in pg.inner_text('body'))
 
-    desktop = b.new_page(viewport={'width': 1440, 'height': 960})
+    desktop = b.new_page(timezone_id='Asia/Tehran', viewport={'width': 1440, 'height': 960})
     desktop.goto(BASE, wait_until='networkidle')
     check('home identity', desktop.inner_text('h1') == 'مُهلت‌یار' and 'جایگزین بررسی حقوقی نیست' in desktop.inner_text('body'))
     check('desktop layout', desktop.evaluate("""new Set([...document.querySelectorAll('.tile')].map(t => t.offsetLeft)).size === 4 &&
         document.querySelector('.tabbar').offsetWidth > 900 && document.documentElement.scrollWidth <= innerWidth"""))
     desktop.screenshot(path=f'{OUT}/desktop.png')
+    # Synthetic local records, independent of the current date and the user's storage.
+    desktop.clock.set_fixed_time("2027-01-02T09:00:00+03:30")
+    desktop.evaluate("""async () => {
+        const J = await import('./js/jalali.js');
+        const { computeDeadline } = await import('./js/calc.js');
+        const titles = ['تجدیدنظرخواهی', 'رفع نقص دادخواست', 'پرداخت دستمزد کارشناس',
+                        'واخواهی', 'فرجام‌خواهی', 'اعاده دادرسی'];
+        const saved = [0, 3, 8, 2, 7, -2].map((days, i) => {
+            const ruleId = ['appeal', 'petition-defect', 'expert-fee', 'objection', 'cassation', 'retrial'][i];
+            const startJdn = J.todayJdn() + days - [21, 11, 8, 21, 21, 21][i];
+            const r = computeDeadline({ruleId, startJdn, residence: 'iran'}, {});
+            return {id: 'demo' + i, ruleId: r.rule.id, ruleTitle: r.rule.title, title: titles[i],
+                    startKey: J.keyFromJdn(startJdn), lastKey: J.keyFromJdn(r.lastJdn),
+                    residence: 'iran', serviceType: 'real'};
+        });
+        localStorage.setItem('dadhesabPlus_v1', JSON.stringify({saved}));
+    }""")
+    desktop.reload(wait_until='networkidle')
+    check('summary counts', desktop.locator('.metric strong').all_inner_texts() == ['۱', '۳', '۶', '۱'])
+    desktop.screenshot(path=f'{OUT}/dashboard-desktop.png')
+    for width in [1025, 1024, 768, 320, 390]:
+        desktop.set_viewport_size({'width': width, 'height': 844})
+        check(f'layout {width}', desktop.evaluate("""() => {
+            const nav = document.querySelector('.tabbar');
+            return document.documentElement.scrollWidth <= innerWidth &&
+                getComputedStyle(nav).position === (innerWidth > 1024 ? 'static' : 'fixed');
+        }"""))
+    pg.clock.set_fixed_time("2027-01-02T09:00:00+03:30")
+    sample = desktop.evaluate("localStorage.getItem('dadhesabPlus_v1')")
+    pg.evaluate("sample => localStorage.setItem('dadhesabPlus_v1', sample)", sample)
+    pg.reload(wait_until='networkidle')
+    pg.screenshot(path=f'{OUT}/dashboard-mobile.png')
+    calendar = pg.locator('#home-cal')
+    calendar.evaluate("el => el.scrollIntoView({block: 'start'})")
+    pg.screenshot(path=f'{OUT}/dashboard-calendar.png')
+    check('deadline dots', calendar.locator('.marked').count() == 6)
+    calendar.locator('[data-cal="next"]').click()
+    check('month navigation', calendar.locator('.marked').count() == 0)
+    calendar.locator('[data-cal="prev"]').click()
+    calendar.locator('.marked.today').click()
+    check('calendar day filter', pg.locator('.deadline').count() == 1)
+    for key, count in [('today', 1), ('week', 3), ('past', 1), ('all', 6)]:
+        pg.click('.tab[data-nav="home"]')
+        pg.click(f'.metric[data-filter="{key}"]')
+        check(f'filter {key}', pg.locator('.deadline').count() == count)
+    check('urgency boundaries', [pg.locator(f'.deadline.{tone}').count()
+          for tone in ['urgent', 'soon', 'later', 'past']] == [2, 2, 1, 1])
+
     b.close()
 
 (OUT / 'e2e-results.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
