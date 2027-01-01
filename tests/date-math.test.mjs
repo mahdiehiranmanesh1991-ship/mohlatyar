@@ -1,3 +1,4 @@
+import { RULES, getRule } from '../site/js/rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { j2d, d2j, g2d, d2g, isLeapJalali, monthLength, weekdayIndex, keyFromJdn, jdnFromKey, WEEKDAYS } from '../site/js/jalali.js';
@@ -159,9 +160,26 @@ test('reviewed citations, origins and result labels', () => {
   }
   assert.doesNotMatch(run('appeal-answer', date).rule.quote, /تجدیدنظرخوانده/);
   assert.throws(() => run('prosecutor-cassation', date), /نامعتبر/);
-  assert.match(run('interim-suit', date).rule.duties, /تقدیم دادخواست اصل دعوا و تسلیم گواهی آن به دادگاه صادرکننده دستور موقت/);
+  assert.match(run('interim-suit', date).rule.duties, /تقدیم دادخواست اصل دعوا، و تسلیم گواهی آن به دادگاه صادرکنندهٔ دستور موقت/);
   const custom = run('custom', date, { residence: 'abroad', custom: { n: 3, unit: 'day' } });
   assert.equal(custom.days, 3);
   assert.equal(custom.rule.article, 'مواد ۴۴۲ تا ۴۴۵');
   assert.equal(custom.periodSource, 'طبق تعیین دادگاه');
+});
+
+test('article 55 keeps office notice first and offers rejection of legal aid as a distinct origin', () => {
+  const rule = getRule('notice-fee');
+  assert.deepEqual(rule.starts.map(({ id, label }) => [id, label]), [
+    ['office-notice', 'تاریخ ابلاغ اخطاریه دفتر'],
+    ['rejection', 'در صورت تقدیم دادخواست اعسار، از تاریخ ابلاغ دادنامه رد اعسار'],
+  ]);
+  const result = run(rule.id, '1405-07-10', { startKind: 'rejection' });
+  assert.equal(K(result.startJdn), '1405-07-10');
+  assert.equal(result.days, 30);
+  assert.equal(K(result.rawLastJdn), '1405-08-11');
+});
+
+test('removed cassation route cannot reappear under a different rule ID', () => {
+  assert.equal(getRule('prosecutor-cassation'), null);
+  assert.doesNotMatch(JSON.stringify(RULES), /دادستان کل|۳۸[۷۸۹]|38[789]/);
 });

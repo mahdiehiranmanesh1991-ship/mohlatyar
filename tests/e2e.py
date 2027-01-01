@@ -121,7 +121,7 @@ with sync_playwright() as p:
         ('retrial', 'hidden-doc', 'ماده ۴۳۰'),
         ('notice-fee', 'office-notice', 'تاریخ ابلاغ اخطاریه دفتر'),
         ('notice-fee', 'rejection', 'از تاریخ ابلاغ دادنامه رد اعسار'),
-        ('interim-suit', None, 'تقدیم دادخواست اصل دعوا و تسلیم گواهی آن به دادگاه صادرکننده دستور موقت'),
+        ('interim-suit', None, 'تقدیم دادخواست اصل دعوا، و تسلیم گواهی آن به دادگاه صادرکنندهٔ دستور موقت'),
         ('custom', None, 'طبق تعیین دادگاه'),
     ]:
         pg.click('.tab.plus')
